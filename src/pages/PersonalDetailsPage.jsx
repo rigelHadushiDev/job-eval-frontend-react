@@ -27,18 +27,24 @@ const PersonalDetailsPage = ({ isUser }) => {
   const [formData, setFormData] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchUser = async () => {
       setLoading(true);
       try {
-        const response = await axiosPrivate.get("/user/currentUser");
-        console.log(response.data, "in perosnal data");
+        const response = await axiosPrivate.get("/user/currentUser", {
+          signal: controller.signal,
+        });
+
         setFormData({
           ...response.data,
           birthdate: ddmmyyyyToInput(response.data.birthdate),
         });
       } catch (err) {
+        if (err.name === "CanceledError" || err.name === "AbortError") {
+          return;
+        }
         const messageKey = err?.response?.data?.message;
         const toastMessage =
           ERROR_MESSAGES[messageKey] ||
@@ -48,7 +54,13 @@ const PersonalDetailsPage = ({ isUser }) => {
         setLoading(false);
       }
     };
+
     fetchUser();
+
+    // Cleanup: abort request if component unmounts or effect re-runs
+    return () => {
+      controller.abort();
+    };
   }, [axiosPrivate]);
 
   const handleEdit = () => setIsEditing(true);

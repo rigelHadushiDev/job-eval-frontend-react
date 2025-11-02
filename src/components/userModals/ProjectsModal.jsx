@@ -212,7 +212,7 @@ const ProjectsModal = ({ onClose, onSave, editingItem }) => {
               htmlFor="link"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Project Link (optional)
+              Project Link
             </label>
             <input
               id="link"

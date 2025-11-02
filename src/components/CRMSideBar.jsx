@@ -8,10 +8,12 @@ import {
 } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import useLogout from "../hooks/useLogout";
 
 const CRMSidebar = () => {
-  const { auth, setAuth } = useAuth();
+  const { auth } = useAuth();
   const navigate = useNavigate();
+  const logout = useLogout();
 
   useEffect(() => {
     if (!auth?.accessToken) {
@@ -22,9 +24,9 @@ const CRMSidebar = () => {
   const isLoggedIn = !!auth?.accessToken;
   const isAdmin = auth?.role === "ADMIN";
 
-  const handleAuthClick = () => {
+  const handleAuthClick = async () => {
     if (isLoggedIn) {
-      setAuth({});
+      await logout();
       navigate("/sign-in");
     } else {
       navigate("/sign-in");

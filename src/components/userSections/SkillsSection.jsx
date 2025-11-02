@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { IoAdd, IoPencil, IoTrash } from "react-icons/io5";
+import { useLocation } from "react-router-dom";
 import SkillsModal from "../userModals/SkillsModal";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import useAuth from "../../hooks/useAuth";
@@ -12,8 +13,13 @@ const SkillsSection = () => {
   const [selectedSkill, setSelectedSkill] = useState(null);
   const axiosPrivate = useAxiosPrivate();
   const { auth } = useAuth();
+  const location = useLocation();
 
   const fetchSkills = useCallback(async () => {
+    if (!auth?.userId) {
+      return;
+    }
+
     try {
       const response = await axiosPrivate.get(
         `/skill/userSkills?userId=${auth.userId}`
@@ -26,13 +32,14 @@ const SkillsSection = () => {
         "Failed to get your skills. Please try again later.";
       toast.error(toastMessage);
     }
-  }, [auth.userId, axiosPrivate]);
+  }, [auth?.userId, axiosPrivate]);
 
   useEffect(() => {
     if (auth?.userId) {
       fetchSkills();
     }
-  }, [auth?.userId, fetchSkills]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth?.userId, location.pathname]);
 
   const handleAdd = () => {
     setSelectedSkill(null);

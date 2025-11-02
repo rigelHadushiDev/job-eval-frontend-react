@@ -9,7 +9,7 @@ import ERROR_MESSAGES from "../constants/ErrorMessages.js";
 const LOGIN_URL = "/auth/login";
 
 function Login() {
-  const { setAuth } = useAuth();
+  const { setAuth, persist, setPersist } = useAuth();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
 
@@ -110,6 +110,26 @@ function Login() {
                   Forgot password?
                 </Link>
               </div>
+            </div>
+
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="persist"
+                onChange={() => {
+                  const newValue = !persist;
+                  setPersist(newValue);
+                  localStorage.setItem("persist", JSON.stringify(newValue));
+                }}
+                checked={persist}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded cursor-pointer"
+              />
+              <label
+                htmlFor="persist"
+                className="ml-2 block text-sm text-gray-700 cursor-pointer"
+              >
+                Trust This Device
+              </label>
             </div>
 
             <button
