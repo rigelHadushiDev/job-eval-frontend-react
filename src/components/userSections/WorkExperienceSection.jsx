@@ -6,6 +6,7 @@ import {
   FaChevronUp,
   FaChevronDown,
 } from "react-icons/fa";
+import { useLocation } from "react-router-dom";
 import WorkExperienceModal from "../userModals/WorkExperienceModal";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import useAuth from "../../hooks/useAuth";
@@ -14,13 +15,16 @@ import { toast } from "react-toastify";
 import ERROR_MESSAGES from "../../constants/ErrorMessages";
 import WorkExperienceCard from "../WorkExperienceCard";
 
-const useWorkExperience = (userId) => {
+const useWorkExperience = (userId, locationPathname) => {
   const axiosPrivate = useAxiosPrivate();
   const [workExperiences, setWorkExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchExperiences = useCallback(async () => {
-    if (!userId) return;
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await axiosPrivate.get("/workExp/userWorkExperiences", {
@@ -97,8 +101,13 @@ const useWorkExperience = (userId) => {
   };
 
   useEffect(() => {
-    fetchExperiences();
-  }, [fetchExperiences]);
+    if (userId) {
+      fetchExperiences();
+    } else {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, locationPathname]);
 
   return {
     workExperiences,
@@ -113,13 +122,14 @@ const useWorkExperience = (userId) => {
 const WorkExperienceSection = () => {
   const { auth } = useAuth();
   const userId = auth?.userId;
+  const location = useLocation();
   const {
     workExperiences,
     loading,
     saveExperience,
     deleteExperience,
     getExperienceDetails,
-  } = useWorkExperience(userId);
+  } = useWorkExperience(userId, location.pathname);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);

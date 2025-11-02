@@ -24,11 +24,13 @@ const EducationSection = () => {
   };
 
   const fetchEducations = useCallback(async () => {
-    try {
-      if (!auth?.userId || !auth?.accessToken) {
-        return;
-      }
+    if (!auth?.userId || !auth?.accessToken) {
+      setLoading(false);
+      return;
+    }
 
+    try {
+      setLoading(true);
       const response = await axiosPrivate.get(`/education/userEducations`, {
         params: { userId: auth.userId },
       });

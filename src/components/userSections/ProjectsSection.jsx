@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FaPlus } from "react-icons/fa";
+import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import ProjectsModal from "../userModals/ProjectsModal";
 import ProjectCard from "../ProjectCard";
@@ -15,6 +16,7 @@ const ProjectsSection = () => {
 
   const axiosPrivate = useAxiosPrivate();
   const { auth } = useAuth();
+  const location = useLocation();
 
   const notifyError = (err, fallback) => {
     const messageKey = err?.response?.data?.message;
@@ -22,39 +24,47 @@ const ProjectsSection = () => {
     toast.error(toastMessage);
   };
 
-  const fetchProjects = useCallback(async () => {
+  const fetchProjects = useCallback(
+    async (signal) => {
+      if (!auth?.userId || !auth?.accessToken) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+
+        const response = await axiosPrivate.get("/project/userProjects", {
+          params: { userId: auth.userId },
+          signal,
+        });
+
+        setProjects(response.data || []);
+      } catch (err) {
+        if (err.name !== "CanceledError" && err.name !== "AbortError") {
+          notifyError(
+            err,
+            "Failed to load project details. Please try again later."
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [axiosPrivate, auth?.userId, auth?.accessToken]
+  );
+
+  useEffect(() => {
     if (!auth?.userId || !auth?.accessToken) {
+      setLoading(false);
       return;
     }
 
     const controller = new AbortController();
-
-    try {
-      setLoading(true);
-
-      const response = await axiosPrivate.get("/project/userProjects", {
-        params: { userId: auth.userId },
-        signal: controller.signal,
-      });
-
-      setProjects(response.data || []);
-    } catch (err) {
-      if (err.name !== "CanceledError" && err.name !== "AbortError") {
-        notifyError(
-          err,
-          "Failed to load project details. Please try again later."
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-
+    fetchProjects(controller.signal);
     return () => controller.abort();
-  }, [axiosPrivate, auth?.userId, auth?.accessToken]);
-
-  useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth?.userId, auth?.accessToken, location.pathname]);
 
   const handleAdd = () => {
     setEditingItem(null);
@@ -123,7 +133,8 @@ const ProjectsSection = () => {
       }
 
       setLoading(true);
-      fetchProjects();
+      const controller = new AbortController();
+      await fetchProjects(controller.signal);
 
       setIsModalOpen(false);
       setEditingItem(null);

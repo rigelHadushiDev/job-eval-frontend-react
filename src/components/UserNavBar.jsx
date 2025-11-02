@@ -11,10 +11,12 @@ import {
   FaFileAlt,
 } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
+import useLogout from "../hooks/useLogout";
 
 const UserNavBar = () => {
-  const { auth, setAuth } = useAuth();
+  const { auth } = useAuth();
   const navigate = useNavigate();
+  const logout = useLogout();
   const location = useLocation(); // 👈 this fixes the pathname issue
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -32,11 +34,11 @@ const UserNavBar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleAuthClick = () => {
+  const handleAuthClick = async () => {
     setDropdownOpen(false);
 
     if (isLoggedIn) {
-      setAuth({});
+      await logout();
       navigate("/sign-in");
     } else {
       navigate("/sign-in");

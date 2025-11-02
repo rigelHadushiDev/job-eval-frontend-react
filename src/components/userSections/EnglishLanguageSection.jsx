@@ -13,6 +13,10 @@ const EnglishLanguageSection = () => {
   const { auth } = useAuth();
 
   const fetchLanguage = useCallback(async () => {
+    if (!auth?.userId) {
+      return;
+    }
+
     try {
       const response = await axiosPrivate.get(
         `/applicantEnglishLevel/getApplicantEnglishLevel?userId=${auth.userId}`
@@ -25,13 +29,14 @@ const EnglishLanguageSection = () => {
         "Failed to get your English proficiency level. Please try again later.";
       toast.error(toastMessage);
     }
-  }, [auth.userId, axiosPrivate]);
+  }, [auth?.userId, axiosPrivate]);
 
   useEffect(() => {
     if (auth?.userId) {
       fetchLanguage();
     }
-  }, [auth?.userId, fetchLanguage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth?.userId]);
 
   const handleAdd = () => {
     if (language) {

@@ -1,4 +1,4 @@
-function decodeJwtPayload(token) {
+function DecodeJwtPayload(token) {
   if (!token) return null;
 
   const base64Url = token.split(".")[1];
@@ -21,4 +21,4 @@ function decodeJwtPayload(token) {
   }
 }
 
-export default decodeJwtPayload;
+export default DecodeJwtPayload;
